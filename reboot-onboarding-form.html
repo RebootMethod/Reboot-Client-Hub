@@ -394,12 +394,7 @@ button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
         <p>The automatic send did not go through. Tap the button below. It copies your answers and opens WhatsApp with me, so all you do is paste and send. Nothing is lost.</p>
         <div class="fallback-btns">
           <button type="button" class="btn-primary" id="waBtn">Copy and open WhatsApp</button>
-          <button type="button" class="btn-ghost" id="copyBtn">Copy my answers</button>
-          <button type="button" class="btn-ghost" id="dlBtn">Download as a file</button>
         </div>
-      </div>
-      <div style="margin-top:28px">
-        <button type="button" class="btn-text" id="dlBtn2">Download a copy of my answers</button>
       </div>
     </div>
   </section>
@@ -450,7 +445,7 @@ const SECTIONS = [
     {id:"city", label:"City and state", type:"text", req:true, placeholder:"e.g. Newcastle, NSW"},
     {id:"photos", label:"Progress photos", type:"checkbox", req:true, err:"Tick this one to keep going.",
       help:"These are for tracking only. They never get shared, ever.",
-      options:["I'll upload front, side and back photos to 1Fit when I get my login"]}
+      options:["I'll upload front, side and back photos to CoachVault when I get my login"]}
   ]
 },
 {
@@ -950,34 +945,7 @@ $("#submitBtn").onclick = async () => {
     $("#doneTitle").textContent = "One more step to get this to me.";
     $("#doneMsg").textContent = "Your answers are safe on this screen. Tap the button below to send them to me on WhatsApp, and I will start building.";
     $("#fallback").classList.remove("hidden");
-    $("#dlBtn2").classList.add("hidden");
   }
-};
-
-function download(){
-  const blob=new Blob([plainText()],{type:"text/plain"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download = "reboot-intake-" + (answers.name||"client").toLowerCase().replace(/[^a-z0-9]+/g,"-") + ".txt";
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-$("#dlBtn").onclick = download;
-$("#dlBtn2").onclick = download;
-
-$("#copyBtn").onclick = async () => {
-  const btn=$("#copyBtn");
-  try{
-    await navigator.clipboard.writeText(plainText());
-    btn.textContent="Copied";
-  }catch(e){
-    const ta=document.createElement("textarea");
-    ta.value=plainText(); document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
-    btn.textContent="Copied";
-  }
-  setTimeout(()=>btn.textContent="Copy my answers",2200);
 };
 
 // One tap: copy the answers, then open WhatsApp so he only has to paste.
