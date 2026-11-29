@@ -387,13 +387,14 @@ button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
     <div class="done">
       <div class="tick" id="doneTick">RECEIVED</div>
       <h1 id="doneTitle">That is everything I need.</h1>
-      <p class="lede" id="doneMsg">Your intake is with me. I am building your training, nutrition, cardio and daily structure now, and you will have it within 48 hours. If anything in there needs a follow up question, I will message you on WhatsApp.</p>
-      <p class="lede hidden" id="doneCheck" style="font-size:15px;opacity:.75">No message from me within a day? Send me a quick WhatsApp and I'll check it landed. Your answers stay saved on this device until then.</p>
+      <p class="lede" id="doneMsg">Your intake is with me. I am building your training, nutrition, cardio and daily structure now, and you will have it within 48 hours. If I need to ask you anything, I'll be in touch.</p>
+      <p class="lede hidden" id="doneCheck" style="font-size:15px;opacity:.75">No word from me within a day? Email me at contact@rebootmethod.fit and I'll check it landed. Your answers stay saved on this device until then.</p>
       <div class="fallback hidden" id="fallback">
         <h3>Send it to me manually</h3>
-        <p>The automatic send did not go through. Tap the button below. It copies your answers and opens WhatsApp with me, so all you do is paste and send. Nothing is lost.</p>
+        <p>The automatic send didn't go through. Tap the button below. It copies your answers and opens an email to me, so all you do is paste and send. Nothing is lost.</p>
+        <p>My email: <strong>contact@rebootmethod.fit</strong></p>
         <div class="fallback-btns">
-          <button type="button" class="btn-primary" id="waBtn">Copy and open WhatsApp</button>
+          <button type="button" class="btn-primary" id="waBtn">Copy and open email</button>
         </div>
       </div>
     </div>
@@ -409,7 +410,7 @@ button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
               paste the URL it gives you here. Answers land in your
               email and in a Formspree dashboard.
               Leave as "" to run in manual mode (copy / download only).
-   whatsapp : your number in international format, digits only.
+   email    : where the manual send goes (copy, then open an email).
    ============================================================ */
 const CONFIG = {
   // "ghl"       = send straight into GoHighLevel via an Inbound Webhook
@@ -418,7 +419,7 @@ const CONFIG = {
   mode: "ghl",
 
   endpoint: "",              // paste your GHL Inbound Webhook URL here
-  whatsapp: "61456780363",   // your WhatsApp number, digits only
+  email: "contact@rebootmethod.fit",   // manual send goes here
   coachName: "Dan"
 };
 
@@ -434,7 +435,7 @@ const SECTIONS = [
   fields:[
     {id:"name", label:"Full name", type:"text", req:true},
     {id:"email", label:"Email", type:"email", req:true},
-    {id:"whatsapp", label:"WhatsApp number", type:"tel", req:true, help:"Include your country code."},
+    {id:"whatsapp", label:"Mobile number", type:"tel", req:true, help:"Include your country code."},
     {id:"age", label:"Age", type:"number", req:true},
     {id:"height", label:"Height in cm", type:"number", req:true},
     {id:"weight", label:"Current weight in kg", type:"number", dec:true, req:true},
@@ -503,7 +504,7 @@ const SECTIONS = [
     {id:"meds", label:"Medications you take", type:"textarea", req:true, help:"Include TRT and weight loss injections.", placeholder:"Include dose and timing. Write none if none."},
     {id:"supps", label:"Supplements you currently take", type:"textarea", req:true, placeholder:"Brand, dose and when you take them. Write none if none."},
     {id:"bloods", label:"Have you had bloodwork in the last 12 months", type:"radio", req:true,
-      help:"If you can send it, send it to me on WhatsApp.",
+      help:"If you've got it, send it to me in CoachVault once you're in.",
       options:["Yes and I can send it","Yes but I do not have the results","No","I am booking some in"]},
     {id:"injuries", label:"Current injuries, pain or niggles", type:"textarea", req:true,
       help:"Where, how long, what makes it worse, what makes it better. Write none if none.",
@@ -943,13 +944,13 @@ $("#submitBtn").onclick = async () => {
   if(!sent){
     $("#doneTick").textContent = "NOT SENT YET";
     $("#doneTitle").textContent = "One more step to get this to me.";
-    $("#doneMsg").textContent = "Your answers are safe on this screen. Tap the button below to send them to me on WhatsApp, and I will start building.";
+    $("#doneMsg").textContent = "Your answers are safe on this screen. Tap the button below to email them to me, and I will start building.";
     $("#fallback").classList.remove("hidden");
   }
 };
 
-// One tap: copy the answers, then open WhatsApp so he only has to paste.
-// The copy runs synchronously inside the tap, so phones allow it before WhatsApp takes over.
+// One tap: copy the answers, then open an email so he only has to paste.
+// The copy runs synchronously inside the tap, so phones allow it before the mail app takes over.
 function copyNow(){
   const text = plainText();
   let ok = false;
@@ -965,10 +966,11 @@ function copyNow(){
 
 $("#waBtn").onclick = () => {
   copyNow();
-  $("#waBtn").textContent = "Copied. Paste it in WhatsApp";
-  const msg = encodeURIComponent("Hi " + CONFIG.coachName + ", here is my intake:");
-  window.open("https://wa.me/" + CONFIG.whatsapp.replace(/\D/g,"") + "?text=" + msg, "_blank");
-  setTimeout(()=>$("#waBtn").textContent="Copy and open WhatsApp",4000);
+  $("#waBtn").textContent = "Copied. Paste it in the email";
+  const subject = encodeURIComponent("My Reboot intake");
+  const body = encodeURIComponent("Hi " + CONFIG.coachName + ", here is my intake:\n\n");
+  window.location.href = "mailto:" + CONFIG.email + "?subject=" + subject + "&body=" + body;
+  setTimeout(()=>$("#waBtn").textContent="Copy and open email",4000);
 };
 
 $("#consent").addEventListener("change", e => {
